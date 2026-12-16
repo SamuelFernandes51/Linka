@@ -1,0 +1,7 @@
+# formatacao de arquivos linux - windows
+
+* text=auto
+Dockerfile text eol=lf
+docker-compose.yml text eol=lf
+.env.example text eol=lf
+*.sh text eol=lf

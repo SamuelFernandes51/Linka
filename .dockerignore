@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+.git
+.gitignore
+agent.instructions
+.env
+.env.*
+test
+*.md
