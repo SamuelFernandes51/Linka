@@ -21,7 +21,8 @@ API REST para um mural onde qualquer pessoa publica ideias de melhoria para sist
 - [x] Schemas de ideia e comentário
 - [x] Módulo de ideias e registro do model
 - [x] Remoção do endpoint de scaffold `GET /` ("Hello World") e dos arquivos que o referenciavam
-- [ ] DTOs, validação e endpoints
+- [x] DTOs, `ValidationPipe` global, `POST /ideias` e `GET /ideias` (com filtro por tag)
+- [ ] `PATCH /ideias/:id/curtir`, `POST /ideias/:id/comentarios` e `DELETE /ideias/:id`
 - [ ] Swagger em `/docs`
 - [ ] Testes dos casos de erro
 
@@ -36,7 +37,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-A API responde em `http://localhost:3000` (ou na porta definida em `PORT`). Nesta etapa ainda não há endpoints de ideias: eles serão adicionados nas próximas etapas, junto com a documentação em `/docs`.
+A API responde em `http://localhost:3000` (ou na porta definida em `PORT`). Endpoints disponíveis até o momento: `POST /ideias` e `GET /ideias` (com filtro opcional `?tag=`). Os demais e a documentação em `/docs` entram nas próximas etapas.
 
 Para parar sem apagar os dados:
 
@@ -60,7 +61,9 @@ No Docker, o Compose monta a `MONGO_URI` com o host `mongo`. Para rodar fora do 
 
 O usuário do MongoDB é criado apenas quando o volume está vazio. Se mudar as credenciais depois, será preciso recriar o volume ou alterar o usuário no banco.
 
-## Endpoints (planejados, ainda não implementados)
+## Endpoints
+
+Implementados até o momento: `POST /ideias` e `GET /ideias`. Os demais estão planejados para as próximas etapas.
 
 | Método | Rota | Sucesso |
 | --- | --- | --- |
