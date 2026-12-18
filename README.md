@@ -22,7 +22,7 @@ API REST para um mural onde qualquer pessoa publica ideias de melhoria para sist
 - [x] Módulo de ideias e registro do model
 - [x] Remoção do endpoint de scaffold `GET /` ("Hello World") e dos arquivos que o referenciavam
 - [x] DTOs, `ValidationPipe` global, `POST /ideias` e `GET /ideias` (com filtro por tag)
-- [ ] `PATCH /ideias/:id/curtir`, `POST /ideias/:id/comentarios` e `DELETE /ideias/:id`
+- [x] `PATCH /ideias/:id/curtir`, `POST /ideias/:id/comentarios` e `DELETE /ideias/:id`
 - [ ] Swagger em `/docs`
 - [ ] Testes dos casos de erro
 
@@ -37,7 +37,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-A API responde em `http://localhost:3000` (ou na porta definida em `PORT`). Endpoints disponíveis até o momento: `POST /ideias` e `GET /ideias` (com filtro opcional `?tag=`). Os demais e a documentação em `/docs` entram nas próximas etapas.
+A API responde em `http://localhost:3000` (ou na porta definida em `PORT`). Os seis endpoints de ideias já estão disponíveis; a documentação em `/docs` entra na próxima etapa.
 
 Para parar sem apagar os dados:
 
@@ -63,7 +63,7 @@ O usuário do MongoDB é criado apenas quando o volume está vazio. Se mudar as 
 
 ## Endpoints
 
-Implementados até o momento: `POST /ideias` e `GET /ideias`. Os demais estão planejados para as próximas etapas.
+Todos os endpoints do escopo estão implementados.
 
 | Método | Rota | Sucesso |
 | --- | --- | --- |
@@ -102,6 +102,9 @@ Regras já definidas; várias ainda serão implementadas.
 - Curtidas não são limitadas por usuário, pois não há login.
 - Os testes serão manuais primeiro; Jest é um diferencial.
 - Remoção do endpoint de scaffold `GET /` ("Hello World"): problema — a rota não está na tabela do escopo e apareceria no Swagger como um endpoint extra; escolha — remover `AppController`, `AppService`, o spec do controller e o teste e2e de exemplo que os referenciavam; alternativa descartada — manter a rota; motivo — o escopo pede exatamente os seis endpoints obrigatórios e não criar arquivos desnecessários.
+- `:id` inválido ou inexistente retorna 404 também em curtir, comentar e excluir: problema — o escopo exige 404 para ideia não encontrada, e um id malformado geraria erro de cast; escolha — `ParseObjectIdPipe` valida 24 caracteres hexadecimais antes do controller e o service confere se o documento existe; alternativa descartada — deixar o erro do Mongoose virar 500; motivo — entrada inválida não pode derrubar a requisição com 500.
+- Curtir e comentar usam atualização atômica no MongoDB: problema — duas curtidas simultâneas poderiam se perder se o documento fosse lido e salvo em memória; escolha — `findOneAndUpdate` com `$inc` em `curtidas` e `$push` em `comentarios`, com `new: true` para retornar a ideia já atualizada; alternativa descartada — `findById`, alterar e `save()`; motivo — mantém os contadores corretos sob concorrência e devolve a resposta da operação.
+- O `_id` e o `criadoEm` do comentário são gerados pela API: problema — o cliente não deve controlar identificador nem data; escolha — o subdocumento recebe `_id` automático do Mongoose no `$push` e `criadoEm: new Date()` no service; alternativa descartada — aceitar esses campos no DTO; motivo — evita dados forjados e duplicidade de responsabilidade.
 
 ## Perguntas
 
