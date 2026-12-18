@@ -18,8 +18,9 @@ API REST para um mural onde qualquer pessoa publica ideias de melhoria para sist
 - [x] Conexão da API com o MongoDB via `MONGO_URI`
 - [x] Remoção do `@nestjs/observe`
 - [x] `.gitattributes` e `.dockerignore`
-- [ ] Schemas de ideia e comentário (em revisão)
-- [ ] Módulo de ideias e registro do model
+- [x] Schemas de ideia e comentário
+- [x] Módulo de ideias e registro do model
+- [x] Remoção do endpoint de scaffold `GET /` ("Hello World") e dos arquivos que o referenciavam
 - [ ] DTOs, validação e endpoints
 - [ ] Swagger em `/docs`
 - [ ] Testes dos casos de erro
@@ -35,7 +36,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-A API responde em `http://localhost:3000` (ou na porta definida em `PORT`). Por enquanto, só existe a rota `GET /`, que devolve "Hello World!".
+A API responde em `http://localhost:3000` (ou na porta definida em `PORT`). Nesta etapa ainda não há endpoints de ideias: eles serão adicionados nas próximas etapas, junto com a documentação em `/docs`.
 
 Para parar sem apagar os dados:
 
@@ -97,6 +98,7 @@ Regras já definidas; várias ainda serão implementadas.
 - `tags: []` é aceito.
 - Curtidas não são limitadas por usuário, pois não há login.
 - Os testes serão manuais primeiro; Jest é um diferencial.
+- Remoção do endpoint de scaffold `GET /` ("Hello World"): problema — a rota não está na tabela do escopo e apareceria no Swagger como um endpoint extra; escolha — remover `AppController`, `AppService`, o spec do controller e o teste e2e de exemplo que os referenciavam; alternativa descartada — manter a rota; motivo — o escopo pede exatamente os seis endpoints obrigatórios e não criar arquivos desnecessários.
 
 ## Perguntas
 

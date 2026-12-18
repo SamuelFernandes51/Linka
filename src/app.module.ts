@@ -1,8 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+import { IdeiasModule } from './ideias/ideias.module';
 
 @Module({
   imports: [
@@ -16,8 +15,7 @@ import { AppService } from './app.service';
         uri: configService.getOrThrow<string>('MONGO_URI'),
       }),
     }),
+    IdeiasModule,
   ],
-  controllers: [AppController],
-  providers: [AppService],
 })
 export class AppModule {}
