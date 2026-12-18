@@ -23,7 +23,7 @@ API REST para um mural onde qualquer pessoa publica ideias de melhoria para sist
 - [x] Remoção do endpoint de scaffold `GET /` ("Hello World") e dos arquivos que o referenciavam
 - [x] DTOs, `ValidationPipe` global, `POST /ideias` e `GET /ideias` (com filtro por tag)
 - [x] `PATCH /ideias/:id/curtir`, `POST /ideias/:id/comentarios` e `DELETE /ideias/:id`
-- [ ] Swagger em `/docs`
+- [x] Swagger em `/docs`
 - [ ] Testes dos casos de erro
 
 ## Como rodar
@@ -37,7 +37,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-A API responde em `http://localhost:3000` (ou na porta definida em `PORT`). Os seis endpoints de ideias já estão disponíveis; a documentação em `/docs` entra na próxima etapa.
+A API responde em `http://localhost:3000` (ou na porta definida em `PORT`). Os seis endpoints de ideias estão disponíveis e documentados em `http://localhost:3000/docs` (ajuste a porta conforme o `.env`). Há também um [guia de endpoints, Insomnia e apresentação](./GUIA.md).
 
 Para parar sem apagar os dados:
 
@@ -76,6 +76,8 @@ Todos os endpoints do escopo estão implementados.
 
 Erros: dados inválidos retornam 400; id inexistente ou malformado retorna 404.
 
+O `GET /ideias?tag=front` é a mesma rota de `GET /ideias`, com o parâmetro de query opcional `tag`; por isso o Swagger lista cinco operações e documenta `tag` como parâmetro de `GET /ideias`. A especificação OpenAPI em JSON fica em `/docs-json`.
+
 ## Modelagem
 
 Uma única coleção, `ideias`. Tags e comentários ficam dentro do documento da ideia.
@@ -105,6 +107,7 @@ Regras já definidas; várias ainda serão implementadas.
 - `:id` inválido ou inexistente retorna 404 também em curtir, comentar e excluir: problema — o escopo exige 404 para ideia não encontrada, e um id malformado geraria erro de cast; escolha — `ParseObjectIdPipe` valida 24 caracteres hexadecimais antes do controller e o service confere se o documento existe; alternativa descartada — deixar o erro do Mongoose virar 500; motivo — entrada inválida não pode derrubar a requisição com 500.
 - Curtir e comentar usam atualização atômica no MongoDB: problema — duas curtidas simultâneas poderiam se perder se o documento fosse lido e salvo em memória; escolha — `findOneAndUpdate` com `$inc` em `curtidas` e `$push` em `comentarios`, com `new: true` para retornar a ideia já atualizada; alternativa descartada — `findById`, alterar e `save()`; motivo — mantém os contadores corretos sob concorrência e devolve a resposta da operação.
 - O `_id` e o `criadoEm` do comentário são gerados pela API: problema — o cliente não deve controlar identificador nem data; escolha — o subdocumento recebe `_id` automático do Mongoose no `$push` e `criadoEm: new Date()` no service; alternativa descartada — aceitar esses campos no DTO; motivo — evita dados forjados e duplicidade de responsabilidade.
+- Swagger com decorators explícitos: problema — documentar os endpoints e os DTOs sem depender de plugin no build; escolha — `@ApiProperty`, `@ApiTags`, `@ApiOperation`, `@ApiParam`, `@ApiQuery` e `@ApiResponse` no controller e nos DTOs, com Swagger UI em `/docs` e OpenAPI JSON em `/docs-json`; alternativa descartada — plugin CLI do `@nestjs/swagger`; motivo — deixa o contrato explícito no código e evita etapa extra no build.
 
 ## Perguntas
 

@@ -1,5 +1,6 @@
 import { BadRequestException, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ValidationError } from 'class-validator';
 import { AppModule } from './app.module';
 
@@ -33,6 +34,17 @@ async function bootstrap() {
         }),
     }),
   );
+
+  const swaggerConfig = new DocumentBuilder()
+    .setTitle('Linka — Mural de Ideias')
+    .setDescription(
+      'API REST do mural de ideias: criar, listar, curtir, comentar e excluir.',
+    )
+    .setVersion('1.0')
+    .addTag('ideias', 'Operações do mural de ideias')
+    .build();
+  const document = SwaggerModule.createDocument(app, swaggerConfig);
+  SwaggerModule.setup('docs', app, document, { jsonDocumentUrl: 'docs-json' });
 
   await app.listen(process.env.PORT ?? 3000);
 }
